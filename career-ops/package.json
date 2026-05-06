@@ -1,0 +1,14 @@
+{
+  "name": "intagleo-prospect-scanner",
+  "version": "1.0.0",
+  "description": "Intagleo staff augmentation prospect scanner — finds remote tech hiring companies",
+  "scripts": {
+    "prospects": "node scan-prospects.mjs",
+    "export": "node export-prospects.mjs"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "js-yaml": "^4.1.1",
+    "xlsx": "^0.18.5"
+  }
+}

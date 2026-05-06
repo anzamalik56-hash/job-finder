@@ -1,0 +1,323 @@
+# Intagleo Systems — Prospect Scanner Configuration
+# Edit this file to control what the scanner finds and how it filters.
+# Run: npm run prospects
+# Preview without writing: npm run prospects -- --dry-run
+
+company:
+  name: "Intagleo Systems"
+  location: "Pakistan (Offshore)"
+  model: "Staff Augmentation / Dedicated Teams"
+
+# ── Role filters ──────────────────────────────────────────────────────
+# A job title must match at least one POSITIVE keyword
+# and must NOT match any NEGATIVE keyword (case-insensitive).
+# Add/remove freely — this is the primary targeting lever.
+
+role_filters:
+  positive:
+    # Generic engineering
+    - "Engineer"
+    - "Developer"
+    - "Programmer"
+    - "Architect"
+    # Specializations
+    - "Frontend"
+    - "Front-End"
+    - "Front End"
+    - "Backend"
+    - "Back-End"
+    - "Back End"
+    - "Full Stack"
+    - "Fullstack"
+    - "Full-Stack"
+    - "DevOps"
+    - "Platform"
+    - "Infrastructure"
+    - "Cloud"
+    - "SRE"
+    - "Site Reliability"
+    # QA / Testing
+    - "QA"
+    - "Quality Assurance"
+    - "Test Automation"
+    - "SDET"
+    # Mobile
+    - "Mobile"
+    - "iOS"
+    - "Android"
+    - "React Native"
+    - "Flutter"
+    # Data / AI
+    - "Data Engineer"
+    - "Data Scientist"
+    - "ML Engineer"
+    - "Machine Learning"
+    - "AI Engineer"
+    - "Analytics Engineer"
+    - "BI Engineer"
+    # Languages (catch role titles like "Python Developer", "React Developer")
+    - "Python"
+    - "React"
+    - "Node"
+    - "Java"
+    - "Go "        # trailing space avoids matching "GoTo"
+    - "Golang"
+    - "Rust"
+    - ".NET"
+    - "PHP"
+    - "Ruby"
+    - "Swift"
+    - "Kotlin"
+
+  negative:
+    # Seniority we can't compete on (or don't want)
+    - "Intern"
+    - "Internship"
+    - "Apprentice"
+    # Management / leadership (not billable individual contributors)
+    - "Manager"
+    - "Director"
+    - "VP "
+    - "Vice President"
+    - "Head of"
+    - "Chief"
+    - "President"
+    - "C-Level"
+    # Non-technical functions
+    - "Sales"
+    - "Marketing"
+    - "HR "
+    - "Recruiter"
+    - "Talent"
+    - "Finance"
+    - "Legal"
+    - "Operations Manager"
+    - "Customer Success"
+    - "Account Executive"
+    # Design (unless you want to place designers — remove these to include)
+    - "UX Designer"
+    - "UI Designer"
+    - "Graphic Designer"
+    - "Visual Designer"
+    # Product (remove to include PMs)
+    - "Product Manager"
+    - "Product Owner"
+    - "Scrum Master"
+    - "Business Analyst"
+
+# ── Freshness filter ──────────────────────────────────────────────────
+# Skip jobs older than this many days.
+# 0 = no limit (show everything). 7 = last week only. 14 = last two weeks.
+max_age_days: 14
+
+# ── Remote filter ─────────────────────────────────────────────────────
+# required: true → skip any job without remote signals
+# required: false → include on-site and hybrid too (broader but less useful)
+remote:
+  required: true
+  confirm_keywords:
+    - "remote"
+    - "anywhere"
+    - "distributed"
+    - "work from home"
+    - "wfh"
+    - "fully remote"
+    - "remote-first"
+    - "remote first"
+    - "globally remote"
+    - "worldwide"
+    - "100% remote"
+    - "all remote"
+    - "remote global"
+    - "remote worldwide"
+
+# ── Authorization disqualifiers ───────────────────────────────────────
+# If ANY of these phrases appear in the job description, the posting
+# is flagged as Auth-Free: ❌ and excluded from results.
+# These indicate the company requires the worker to be physically present
+# and work-authorized in a specific country — incompatible with offshore placement.
+#
+# To be MORE inclusive: remove entries from this list.
+# To be MORE restrictive: add phrases you've seen in rejecting postings.
+
+auth_disqualifiers:
+  # US work authorization
+  - "must be authorized to work"
+  - "must be legally authorized"
+  - "authorized to work in the us"
+  - "authorized to work in the united states"
+  - "authorization to work in the us"
+  - "no visa sponsorship"
+  - "visa sponsorship is not available"
+  - "we do not sponsor"
+  - "we cannot sponsor"
+  - "cannot sponsor"
+  - "unable to sponsor"
+  - "will not sponsor"
+  - "does not provide sponsorship"
+  - "us citizens only"
+  - "us citizen or permanent resident"
+  - "us citizen or green card"
+  - "green card holder"
+  - "us person"
+  # Security clearances (always incompatible)
+  - "security clearance"
+  - "secret clearance"
+  - "top secret"
+  - "ts/sci"
+  - "dod clearance"
+  - "government clearance"
+  # Physical presence requirements
+  - "must reside in"
+  - "must be based in"
+  - "must live in"
+  - "must be located in"
+  - "requires work authorization"
+  - "work authorization required"
+  - "only accepting candidates"
+  - "located in the united states"
+  - "located in the uk"
+  - "located in canada"
+  # EU restrictions
+  - "eu citizens only"
+  - "right to work in the uk"
+  - "right to work in europe"
+  - "eligible to work in"
+  - "work permit required"
+
+# ── Sources ───────────────────────────────────────────────────────────
+# Enable or disable each job board. All are free public APIs — no keys needed.
+
+sources:
+  remoteok:
+    enabled: true
+    # RemoteOK is remote-only by definition. High signal-to-noise.
+
+  remotive:
+    enabled: true
+    # Which categories to fetch. Options: software-dev, devops-sysadmin,
+    # data, product-management, finance-legal, customer-support, design
+    categories:
+      - "software-dev"
+      - "devops-sysadmin"
+      - "data"
+
+  arbeitnow:
+    enabled: true
+    pages: 3   # 25 jobs per page. Max useful: 5 pages.
+    # Arbeitnow has an explicit visa_sponsored field — very reliable for auth detection.
+
+  jobicy:
+    enabled: true
+    # Covers tech roles globally. Has geo-restriction signals per listing.
+
+  # Scan specific companies via their ATS APIs (Greenhouse, Ashby, Lever).
+  # Uses portals.yml if it exists. Safe to leave enabled even without portals.yml.
+  ats_portals:
+    enabled: true
+
+  # ── JSearch via RapidAPI ──────────────────────────────────────────────
+  # Pulls from LinkedIn, Indeed, Glassdoor, ZipRecruiter, and 30+ more.
+  # Requires JSEARCH_API_KEY in .env — sign up free at rapidapi.com
+  # Search for "JSearch" by letscrape. Free tier: 200 requests/month.
+  # Each query below = 1 request per page.
+  jsearch:
+    enabled: false
+    pages_per_query: 2   # 10 results per page. 2 pages = 20 results per query.
+    queries:
+      - "Software Engineer remote"
+      - "Full Stack Developer remote"
+      - "Backend Engineer remote"
+      - "Frontend Developer remote"
+      - "DevOps Engineer remote"
+      - "Data Engineer remote"
+      - "Mobile Developer remote"
+      - "QA Engineer remote"
+
+  # ── Adzuna ────────────────────────────────────────────────────────────
+  # Free job aggregator — Indeed, Reed, Totaljobs and others.
+  # Requires ADZUNA_APP_ID + ADZUNA_APP_KEY in .env
+  # Sign up free at: https://developer.adzuna.com/signup  (no monthly limit)
+  adzuna:
+    enabled: false
+    countries:
+      - "us"
+      - "gb"
+    queries:
+      - "Software Engineer"
+      - "Full Stack Developer"
+      - "Backend Developer"
+      - "Frontend Developer"
+      - "DevOps Engineer"
+      - "Data Engineer"
+      - "QA Engineer"
+
+# ── Stack detection ───────────────────────────────────────────────────
+# These keywords are searched in job descriptions and tags.
+# Up to 4 matches are shown in the Stack column.
+# Add your team's specific specializations to improve relevance signals.
+
+stack_keywords:
+  # Languages
+  - Python
+  - JavaScript
+  - TypeScript
+  - "Go"
+  - Rust
+  - Java
+  - "C#"
+  - "C++"
+  - Ruby
+  - PHP
+  - Swift
+  - Kotlin
+  - Scala
+  - Elixir
+  # Frontend
+  - React
+  - Vue
+  - Angular
+  - "Next.js"
+  - Svelte
+  - Tailwind
+  # Backend / Runtime
+  - "Node.js"
+  - Django
+  - FastAPI
+  - Flask
+  - Spring
+  - Rails
+  - Laravel
+  - GraphQL
+  # Cloud / Infra
+  - AWS
+  - GCP
+  - Azure
+  - Kubernetes
+  - Docker
+  - Terraform
+  - Ansible
+  - Helm
+  # Data
+  - PostgreSQL
+  - MySQL
+  - MongoDB
+  - Redis
+  - Kafka
+  - Elasticsearch
+  - Snowflake
+  - dbt
+  - Airflow
+  - Spark
+  - Databricks
+  # AI / ML
+  - PyTorch
+  - TensorFlow
+  - LangChain
+  - OpenAI
+  - "LLM"
+  - "RAG"
+  - "MLOps"
+  # Mobile
+  - "React Native"
+  - Flutter
