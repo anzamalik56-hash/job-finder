@@ -211,6 +211,15 @@ sources:
     enabled: true
     # Covers tech roles globally. Has geo-restriction signals per listing.
 
+  # ── Wellfound (formerly AngelList Talent) ────────────────────────────
+  # Startup-focused job board — strong signal for well-funded, remote-friendly
+  # companies that are actively hiring engineers.
+  # Requires WELLFOUND_API_TOKEN in .env
+  # To get a token: sign in at wellfound.com → Settings → API access
+  wellfound:
+    enabled: false
+    pages: 2  # 50 jobs per page
+
   # Scan specific companies via their ATS APIs (Greenhouse, Ashby, Lever).
   # Uses portals.yml if it exists. Safe to leave enabled even without portals.yml.
   ats_portals:

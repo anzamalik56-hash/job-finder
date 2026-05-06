@@ -271,6 +271,57 @@ async function fetchJobicy(cfg) {
   }
 }
 
+// ── Source: Wellfound ─────────────────────────────────────────────────
+
+async function fetchWellfound(cfg) {
+  const token = process.env.WELLFOUND_API_TOKEN;
+  if (!token) { console.error('  Wellfound: WELLFOUND_API_TOKEN not set in .env — skipping'); return []; }
+
+  const wfCfg = cfg.sources?.wellfound || {};
+  const pages = wfCfg.pages || 2;
+  const all = [];
+
+  for (let page = 1; page <= pages; page++) {
+    try {
+      const params = new URLSearchParams({
+        remote:   'true',
+        page:     String(page),
+        per_page: '50',
+      });
+      const json = await fetchJson(
+        `https://api.wellfound.com/v1/jobs?${params}`,
+        { Authorization: `Bearer ${token}` },
+      );
+
+      for (const j of json.jobs || json.data || []) {
+        const url = j.job_url || j.apply_url || j.url;
+        if (!url) continue;
+        const desc    = j.description || j.job_description || '';
+        const company = j.startup?.name || j.company?.name || j.company_name || '—';
+        const role    = j.title || j.job_title || '';
+        const skills  = (j.skills || j.tags || []).join(' ');
+        const sal     = j.compensation || j.salary || j.salary_range || '';
+
+        all.push(job(
+          company,
+          role,
+          parseDate(j.created_at || j.posted_at),
+          'confirmed', // remote=true filter is confirmed remote
+          detectAuthFree(desc, cfg.auth_disqualifiers),
+          extractStack(`${skills} ${desc}`, cfg.stack_keywords),
+          sal || '—',
+          'Wellfound',
+          url,
+        ));
+      }
+    } catch (err) {
+      console.error(`  Wellfound/page${page}: ${err.message}`);
+      break;
+    }
+  }
+  return all;
+}
+
 // ── Source: ATS portals (Greenhouse / Ashby / Lever) ─────────────────
 
 function detectAtsApi(company) {
@@ -610,6 +661,7 @@ async function main() {
     { key: 'remotive',  label: 'Remotive',  fn: fetchRemotive  },
     { key: 'arbeitnow', label: 'Arbeitnow', fn: fetchArbeitnow },
     { key: 'jobicy',    label: 'Jobicy',    fn: fetchJobicy    },
+    { key: 'wellfound', label: 'Wellfound', fn: fetchWellfound },
     { key: 'jsearch',   label: 'JSearch',   fn: fetchJSearch   },
     { key: 'adzuna',    label: 'Adzuna',    fn: fetchAdzuna    },
   ];
